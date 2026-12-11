@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星尘合成 · 从一粒尘埃到黑洞</title>
+<meta name="description" content="星尘合成：掉落星球、同级相撞、不断合成进化的物理小游戏，最终合成黑洞。">
+<style>
+  :root{
+    --bg:#07080f;
+    --bg2:#0d1020;
+    --card:rgba(255,255,255,.045);
+    --line:rgba(255,255,255,.09);
+    --text:#e8ecf7;
+    --muted:#9aa3bb;
+    --gold:#ffcc33;
+    --violet:#7b5cd6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Source Han Sans SC",system-ui,-apple-system,sans-serif;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  #stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  .glow{
+    position:fixed;z-index:0;pointer-events:none;border-radius:50%;
+    filter:blur(90px);opacity:.35;
+  }
+  .glow.a{width:520px;height:520px;left:-180px;top:-160px;background:#2f4fa8}
+  .glow.b{width:620px;height:620px;right:-220px;top:280px;background:#5a2f8f;opacity:.28}
+  .glow.c{width:520px;height:520px;left:-160px;bottom:-180px;background:#8a5a1a;opacity:.22}
+  .wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* ---------- Hero ---------- */
+  header{padding:96px 0 72px;text-align:center}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:13px;letter-spacing:.14em;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;
+    padding:6px 16px;margin-bottom:28px;background:rgba(255,255,255,.03);
+  }
+  .badge i{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+  h1{
+    font-size:clamp(46px,9vw,92px);line-height:1.05;letter-spacing:.06em;font-weight:800;
+    background:linear-gradient(180deg,#ffffff 10%,#cfd6ee 55%,#8a93b5 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{
+    margin-top:22px;font-size:clamp(16px,2.4vw,21px);color:#c3cae0;
+    letter-spacing:.08em;
+  }
+  .sub em{font-style:normal;color:var(--gold)}
+  .chain-hero{
+    display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+    gap:10px;margin-top:44px;
+  }
+  .dot{border-radius:50%;box-shadow:inset -6px -8px 16px rgba(0,0,0,.45),0 0 22px rgba(255,255,255,.08)}
+  .arrow{color:#4a5273;font-size:13px}
+  .cta{margin-top:52px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .btn{
+    display:inline-block;padding:13px 30px;border-radius:999px;font-size:15px;
+    text-decoration:none;letter-spacing:.06em;transition:.25s;
+  }
+  .btn.primary{background:linear-gradient(135deg,#ffcc33,#ff9d2e);color:#1a1206;font-weight:700;box-shadow:0 10px 30px rgba(255,170,40,.22)}
+  .btn.primary:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(255,170,40,.32)}
+  .btn.ghost{border:1px solid var(--line);color:#cfd6ee;background:rgba(255,255,255,.03)}
+  .btn.ghost:hover{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.07)}
+
+  /* ---------- Sections ---------- */
+  section{padding:64px 0}
+  .kicker{font-size:13px;letter-spacing:.28em;color:var(--gold);margin-bottom:14px}
+  h2{font-size:clamp(26px,4vw,36px);letter-spacing:.03em;margin-bottom:14px;font-weight:700}
+  .lead{color:var(--muted);max-width:660px;font-size:15.5px}
+  .grid{display:grid;gap:18px;margin-top:34px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:26px 24px;transition:.25s;
+  }
+  .card:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18);transform:translateY(-3px)}
+  .num{font-size:13px;letter-spacing:.2em;color:var(--gold);margin-bottom:12px}
+  .card h3{font-size:18px;margin-bottom:8px;font-weight:600}
+  .card p{font-size:14.5px;color:var(--muted)}
+
+  /* ---------- Evolution table ---------- */
+  .evo{
+    margin-top:38px;display:grid;grid-template-columns:repeat(10,1fr);gap:10px;
+    border:1px solid var(--line);border-radius:20px;padding:30px 22px 24px;
+    background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
+  }
+  .evo .step{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+  .evo .ball{border-radius:50%;box-shadow:inset -4px -5px 10px rgba(0,0,0,.5),0 0 16px rgba(255,255,255,.07)}
+  .evo .name{font-size:13px;color:#d6dcf0;white-space:nowrap}
+  .evo .score{font-size:11.5px;color:var(--muted);letter-spacing:.04em}
+
+  /* ---------- Rules / features ---------- */
+  .split{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;margin-top:34px}
+  .list{display:flex;flex-direction:column;gap:14px}
+  .item{
+    display:flex;gap:14px;align-items:flex-start;padding:16px 18px;
+    border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);
+  }
+  .item .ic{
+    flex:0 0 30px;height:30px;border-radius:9px;display:grid;place-items:center;
+    font-size:15px;background:rgba(255,204,51,.12);color:var(--gold);
+  }
+  .item b{font-weight:600;font-size:14.5px}
+  .item span{display:block;font-size:13.5px;color:var(--muted)}
+
+  /* ---------- Run / tech ---------- */
+  .code{
+    margin-top:16px;background:#05060c;border:1px solid var(--line);border-radius:14px;
+    padding:18px 20px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+    font-size:13.5px;color:#b9c4e2;overflow-x:auto;line-height:1.9;
+  }
+  .code .c{color:#5c6a92}
+  .code .k{color:var(--gold)}
+  .tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+  .tag{
+    font-size:12.5px;padding:5px 13px;border-radius:999px;
+    border:1px solid var(--line);color:#b8c1da;background:rgba(255,255,255,.03);
+  }
+
+  footer{
+    margin-top:40px;padding:36px 0 56px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font-size:13px;color:#6f7896;
+  }
+
+  @media (max-width:860px){
+    .g3{grid-template-columns:1fr}
+    .split{grid-template-columns:1fr}
+    .evo{grid-template-columns:repeat(5,1fr);row-gap:22px}
+    header{padding:72px 0 52px}
+  }
+  @media (max-width:480px){
+    .evo{grid-template-columns:repeat(3,1fr)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="glow a"></div>
+<div class="glow b"></div>
+<div class="glow c"></div>
+
+<div class="wrap">
+
+  <header>
+    <div class="badge"><i></i>GODOT 4 · 物理合成小游戏</div>
+    <h1>星尘合成</h1>
+    <p class="sub">掉落星球，同级相撞，一路进化 —— <em>从一粒星尘到吞噬一切的黑洞</em></p>
+
+    <div class="chain-hero" id="heroChain"></div>
+
+    <div class="cta">
+      <a class="btn primary" href="#howto">玩法介绍</a>
+      <a class="btn ghost" href="#run">如何运行</a>
+    </div>
+  </header>
+
+  <section id="howto">
+    <div class="kicker">HOW TO PLAY</div>
+    <h2>三步上手，越合越大</h2>
+    <p class="lead">没有关卡、没有倒计时，唯一的压力来自不断堆高的星球。瞄准、松手、看它们相撞进化。</p>
+    <div class="grid g3">
+      <div class="card">
+        <div class="num">01</div>
+        <h3>拖动瞄准</h3>
+        <p>顶部有半透明的待掉落星球，左右拖动鼠标或手指，选好落点，界面上沿会提示下一颗是什么。</p>
+      </div>
+      <div class="card">
+        <div class="num">02</div>
+        <h3>松手掉落</h3>
+        <p>松开即掉落。每 0.5 秒可再掉一颗，随机在 1–4 级之间出现，节奏由你控制。</p>
+      </div>
+      <div class="card">
+        <div class="num">03</div>
+        <h3>同级合成</h3>
+        <p>两颗同级星球相撞会合并成更高一级，并立刻获得新一级的分数；合成出的星球会“弹”一下。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="evolution">
+    <div class="kicker">EVOLUTION</div>
+    <h2>十级进化链</h2>
+    <p class="lead">从星尘到黑洞，共十级。分数按合成出的新一级计算，黑洞对撞另有巨额奖励。</p>
+    <div class="evo" id="evoList"></div>
+  </section>
+
+  <section id="rules">
+    <div class="kicker">RULES</div>
+    <h2>得分与胜负</h2>
+    <div class="split">
+      <div class="list">
+        <div class="item">
+          <div class="ic">↑</div>
+          <div><b>越线判负</b><span>任何星球在警戒线以上停留超过 2 秒，游戏结束。</span></div>
+        </div>
+        <div class="item">
+          <div class="ic">★</div>
+          <div><b>黑洞对撞 +500</b><span>两个黑洞相撞会一起消失，并额外加 500 分，同时触发大特效与震屏。</span></div>
+        </div>
+        <div class="item">
+          <div class="ic">✚</div>
+          <div><b>看广告复活</b><span>结束后可通过激励视频复活，自动移除位置最高的 3 颗星球。未接入广告时按钮为灰色。</span></div>
+        </div>
+        <div class="item">
+          <div class="ic">⏸</div>
+          <div><b>随时暂停</b><span>右上角暂停；切到后台（接电话、回消息）也会自动暂停，音效可在暂停菜单里开关。</span></div>
+        </div>
+      </div>
+      <div class="list">
+        <div class="item">
+          <div class="ic">◎</div>
+          <div><b>合成特效</b><span>扩散光环 + 粒子，口径随等级变大；7 级以上轻微震屏，黑洞对撞有专属大特效。</span></div>
+        </div>
+        <div class="item">
+          <div class="ic">♪</div>
+          <div><b>音效反馈</b><span>掉落、合成、黑洞、结束、按钮各有一枚音效，合成音调随等级升高。</span></div>
+        </div>
+        <div class="item">
+          <div class="ic">📱</div>
+          <div><b>手机震动</b><span>高分合成与黑洞对撞会调用设备震动（真机生效）。</span></div>
+        </div>
+        <div class="item">
+          <div class="ic">💾</div>
+          <div><b>本地存档</b><span>最高分与音效开关保存在本地，关掉再打开还在。</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="run">
+    <div class="kicker">GET STARTED</div>
+    <h2>运行与导出</h2>
+    <p class="lead">项目用 Godot 4 写成，桌面端与微信小游戏共用一套代码；竖屏 720×1280，Compatibility 渲染器。</p>
+    <div class="split">
+      <div>
+        <div class="code">
+<span class="c"># 1. 用 Godot 4.3+（标准版）导入项目</span><br>
+<span class="k">godot</span> --path ./stardust_merge<br><br>
+<span class="c"># 2. 或在编辑器里打开 project.godot，按 F5</span><br>
+<span class="c"># 3. 鼠标拖动瞄准，松开掉落</span>
+        </div>
+        <div class="tags">
+          <span class="tag">Godot 4</span>
+          <span class="tag">GDScript</span>
+          <span class="tag">RigidBody2D</span>
+          <span class="tag">GL Compatibility</span>
+          <span class="tag">720×1280 竖屏</span>
+          <span class="tag">Web / 微信小游戏</span>
+        </div>
+      </div>
+      <div class="list">
+        <div class="item">
+          <div class="ic">①</div>
+          <div><b>桌面调试</b><span>直接用 Godot 打开 <code>project.godot</code> 运行主场景 <code>main.tscn</code>。</span></div>
+        </div>
+        <div class="item">
+          <div class="ic">②</div>
+          <div><b>Web 导出</b><span>导出模板选 Web，关闭线程支持（小游戏环境不支持多线程）。</span></div>
+        </div>
+        <div class="item">
+          <div class="ic">③</div>
+          <div><b>微信小游戏</b><span>用 godot-minigame 一类插件转换，插件不支持 C#、多线程、GDExtension，本项目均未使用。</span></div>
+        </div>
+        <div class="item">
+          <div class="ic">④</div>
+          <div><b>中文字体</b><span>Web/小游戏默认字体不含中文，需内置可商用中文子集字体（如思源黑体），同时控制包体大小。</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>星尘合成 · Godot 4 原型</span>
+    <span>玩法参考合成类物理小游戏 · 音效为程序合成的占位素材</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var LEVELS = [
+    { name: "星尘",  color: "#dcdcdc", scale: 1.0, score: 1  },
+    { name: "陨石",  color: "#8b7d6b", scale: 1.3, score: 3  },
+    { name: "小行星", color: "#5c4a3a", scale: 1.6, score: 6  },
+    { name: "月球",  color: "#c0c0c8", scale: 2.0, score: 10 },
+    { name: "火星",  color: "#d2552d", scale: 2.4, score: 15 },
+    { name: "地球",  color: "#2f7fd0", scale: 2.9, score: 21 },
+    { name: "木星",  color: "#d9c08c", scale: 3.5, score: 28 },
+    { name: "恒星",  color: "#ffcc33", scale: 4.2, score: 36 },
+    { name: "星系",  color: "#7b5cd6", scale: 5.0, score: 45 },
+    { name: "黑洞",  color: "#111111", scale: 6.0, score: 55 }
+  ];
+
+  function ball(level, px) {
+    var d = document.createElement("div");
+    d.className = "dot";
+    var size = Math.round(px);
+    d.style.width = size + "px";
+    d.style.height = size + "px";
+    d.style.background = "radial-gradient(circle at 32% 28%," + level.color + " 0%, " + level.color + " 46%, rgba(0,0,0,.72) 100%)";
+    if (level.name === "黑洞") {
+      d.style.boxShadow = "0 0 0 3px rgba(255,170,68,.85), 0 0 26px rgba(255,170,68,.45)";
+    }
+    return d;
+  }
+
+  // 顶部进化链预览
+  var chain = document.getElementById("heroChain");
+  LEVELS.forEach(function (lv, i) {
+    chain.appendChild(ball(lv, 10 + lv.scale * 9));
+    if (i < LEVELS.length - 1) {
+      var a = document.createElement("span");
+      a.className = "arrow";
+      a.textContent = "›";
+      chain.appendChild(a);
+    }
+  });
+
+  // 十级进化条
+  var evo = document.getElementById("evoList");
+  LEVELS.forEach(function (lv) {
+    var step = document.createElement("div");
+    step.className = "step";
+    step.appendChild(ball(lv, 12 + lv.scale * 9));
+    var n = document.createElement("div");
+    n.className = "name";
+    n.textContent = lv.name;
+    var s = document.createElement("div");
+    s.className = "score";
+    s.textContent = "+" + lv.score;
+    step.appendChild(n);
+    step.appendChild(s);
+    evo.appendChild(step);
+  });
+
+  // 背景星点
+  var cv = document.getElementById("stars");
+  var ctx = cv.getContext("2d");
+  var stars = [];
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function resize() {
+    cv.width = innerWidth * dpr;
+    cv.height = innerHeight * dpr;
+    cv.style.width = innerWidth + "px";
+    cv.style.height = innerHeight + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var count = Math.round((innerWidth * innerHeight) / 9000);
+    stars = [];
+    for (var i = 0; i < count; i++) {
+      stars.push({
+        x: Math.random() * innerWidth,
+        y: Math.random() * innerHeight,
+        r: Math.random() * 1.4 + 0.3,
+        a: Math.random() * 0.55 + 0.12,
+        v: Math.random() * 0.12 + 0.02
+      });
+    }
+    draw();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (var i = 0; i < stars.length; i++) {
+      var st = stars[i];
+      ctx.beginPath();
+      ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(210,222,255," + st.a + ")";
+      ctx.fill();
+    }
+  }
+
+  function tick() {
+    for (var i = 0; i < stars.length; i++) stars[i].y -= stars[i].v;
+    for (var j = 0; j < stars.length; j++) {
+      if (stars[j].y < -4) {
+        stars[j].y = innerHeight + 4;
+        stars[j].x = Math.random() * innerWidth;
+      }
+    }
+    draw();
+    requestAnimationFrame(tick);
+  }
+
+  resize();
+  addEventListener("resize", resize);
+  if (!reduce) requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
