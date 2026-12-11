@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://main.gd" id="1_main"]
 [ext_resource type="Script" path="res://preview.gd" id="2_preview"]
+[ext_resource type="Script" path="res://codex.gd" id="3_codex"]
 
 [sub_resource type="RectangleShape2D" id="Rect_side"]
 size = Vector2(20, 1280)
@@ -69,17 +70,17 @@ process_mode = 3
 
 [node name="ScoreLabel" type="Label" parent="UI"]
 offset_left = 30.0
-offset_top = 30.0
+offset_top = 24.0
 offset_right = 330.0
-offset_bottom = 90.0
+offset_bottom = 84.0
 theme_override_font_sizes/font_size = 44
 text = "0"
 
 [node name="BestLabel" type="Label" parent="UI"]
 offset_left = 30.0
-offset_top = 90.0
+offset_top = 84.0
 offset_right = 330.0
-offset_bottom = 130.0
+offset_bottom = 120.0
 theme_override_font_sizes/font_size = 24
 text = "最高：0"
 
@@ -87,62 +88,86 @@ text = "最高：0"
 offset_left = 380.0
 offset_top = 100.0
 offset_right = 690.0
-offset_bottom = 140.0
+offset_bottom = 136.0
 theme_override_font_sizes/font_size = 26
-text = "下一个："
 horizontal_alignment = 2
+text = "下一个："
+
+[node name="GoalLabel" type="Label" parent="UI"]
+offset_left = 30.0
+offset_top = 140.0
+offset_right = 690.0
+offset_bottom = 178.0
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.49, 0.99, 0.6, 1)
+text = "目标："
+
+[node name="PauseButton" type="Button" parent="UI"]
+offset_left = 580.0
+offset_top = 24.0
+offset_right = 690.0
+offset_bottom = 84.0
+theme_override_font_sizes/font_size = 28
+text = "暂停"
 
 [node name="GameOverPanel" type="Panel" parent="UI"]
 visible = false
-offset_left = 110.0
-offset_top = 460.0
-offset_right = 610.0
-offset_bottom = 820.0
+offset_left = 90.0
+offset_top = 320.0
+offset_right = 630.0
+offset_bottom = 1040.0
 
 [node name="VBox" type="VBoxContainer" parent="UI/GameOverPanel"]
-offset_left = 40.0
-offset_top = 40.0
-offset_right = 460.0
-offset_bottom = 320.0
-theme_override_constants/separation = 24
+offset_left = 30.0
+offset_top = 30.0
+offset_right = 510.0
+offset_bottom = 690.0
+theme_override_constants/separation = 18
 
 [node name="Title" type="Label" parent="UI/GameOverPanel/VBox"]
 theme_override_font_sizes/font_size = 40
 text = "游戏结束"
 horizontal_alignment = 1
 
+[node name="ResultLabel" type="Label" parent="UI/GameOverPanel/VBox"]
+theme_override_font_sizes/font_size = 28
+text = "得分：0"
+horizontal_alignment = 1
+
 [node name="RestartButton" type="Button" parent="UI/GameOverPanel/VBox"]
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 76)
 theme_override_font_sizes/font_size = 30
 text = "再来一局"
 
 [node name="ReviveButton" type="Button" parent="UI/GameOverPanel/VBox"]
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 76)
 disabled = true
 theme_override_font_sizes/font_size = 30
 text = "看广告复活"
 
-[node name="PauseButton" type="Button" parent="UI"]
-offset_left = 580.0
-offset_top = 30.0
-offset_right = 690.0
-offset_bottom = 90.0
-theme_override_font_sizes/font_size = 28
-text = "暂停"
+[node name="ShareButton" type="Button" parent="UI/GameOverPanel/VBox"]
+custom_minimum_size = Vector2(0, 76)
+theme_override_font_sizes/font_size = 30
+text = "分享战绩"
+
+[node name="CodexButton" type="Button" parent="UI/GameOverPanel/VBox"]
+custom_minimum_size = Vector2(0, 76)
+theme_override_font_sizes/font_size = 30
+text = "图鉴"
 
 [node name="PausePanel" type="Panel" parent="UI"]
 visible = false
 offset_left = 110.0
-offset_top = 380.0
+offset_top = 330.0
 offset_right = 610.0
-offset_bottom = 960.0
+offset_bottom = 1010.0
 
 [node name="VBox" type="VBoxContainer" parent="UI/PausePanel"]
-offset_left = 40.0
-offset_top = 40.0
-offset_right = 460.0
-offset_bottom = 540.0
-theme_override_constants/separation = 24
+offset_left = 30.0
+offset_top = 30.0
+offset_right = 470.0
+offset_bottom = 650.0
+theme_override_constants/separation = 18
 
 [node name="Title" type="Label" parent="UI/PausePanel/VBox"]
 theme_override_font_sizes/font_size = 40
@@ -150,21 +175,77 @@ text = "已暂停"
 horizontal_alignment = 1
 
 [node name="ResumeButton" type="Button" parent="UI/PausePanel/VBox"]
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 76)
 theme_override_font_sizes/font_size = 30
 text = "继续"
 
 [node name="RestartButton" type="Button" parent="UI/PausePanel/VBox"]
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 76)
 theme_override_font_sizes/font_size = 30
 text = "重新开始"
 
+[node name="CodexButton" type="Button" parent="UI/PausePanel/VBox"]
+custom_minimum_size = Vector2(0, 76)
+theme_override_font_sizes/font_size = 30
+text = "图鉴"
+
 [node name="SoundButton" type="Button" parent="UI/PausePanel/VBox"]
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 76)
 theme_override_font_sizes/font_size = 30
 text = "音效：开"
 
 [node name="QuitButton" type="Button" parent="UI/PausePanel/VBox"]
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 76)
 theme_override_font_sizes/font_size = 30
 text = "退出游戏"
+
+[node name="CodexPanel" type="Panel" parent="UI"]
+visible = false
+offset_left = 40.0
+offset_top = 150.0
+offset_right = 680.0
+offset_bottom = 1150.0
+
+[node name="VBox" type="VBoxContainer" parent="UI/CodexPanel"]
+offset_left = 30.0
+offset_top = 30.0
+offset_right = 610.0
+offset_bottom = 970.0
+theme_override_constants/separation = 18
+
+[node name="Title" type="Label" parent="UI/CodexPanel/VBox"]
+theme_override_font_sizes/font_size = 40
+text = "星球图鉴"
+horizontal_alignment = 1
+
+[node name="ProgressLabel" type="Label" parent="UI/CodexPanel/VBox"]
+theme_override_font_sizes/font_size = 26
+text = "已发现 0 / 10"
+horizontal_alignment = 1
+
+[node name="CodexGrid" type="Control" parent="UI/CodexPanel/VBox"]
+custom_minimum_size = Vector2(580, 700)
+script = ExtResource("3_codex")
+
+[node name="CloseButton" type="Button" parent="UI/CodexPanel/VBox"]
+custom_minimum_size = Vector2(0, 76)
+theme_override_font_sizes/font_size = 30
+text = "返回"
+
+[node name="ShareCard" type="Panel" parent="UI"]
+visible = false
+offset_left = 60.0
+offset_top = 980.0
+offset_right = 660.0
+offset_bottom = 1190.0
+
+[node name="ShareText" type="Label" parent="UI/ShareCard"]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 580.0
+offset_bottom = 190.0
+theme_override_font_sizes/font_size = 34
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3

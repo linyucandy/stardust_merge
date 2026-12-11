@@ -1,7 +1,7 @@
 extends Node
 ## 音效管理（自动加载名：Sfx）。声音文件在 res://sfx/，是程序合成的占位音效，以后可直接替换同名 wav。
 
-const NAMES := ["drop", "merge", "blackhole", "gameover", "click"]
+const NAMES := ["drop", "merge", "blackhole", "gameover", "click", "goal", "unlock"]
 const POOL_SIZE := 8
 
 var enabled := true
